@@ -1,0 +1,75 @@
+
+name: eventflow
+
+services:
+  identity_db:
+    image: postgres:17-alpine
+    container_name: eventflow_identity_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${IDENTITY_DB_NAME:?IDENTITY_DB_NAME is required}
+      POSTGRES_USER: ${IDENTITY_DB_USER:?IDENTITY_DB_USER is required}
+      POSTGRES_PASSWORD: ${IDENTITY_DB_PASSWORD:?IDENTITY_DB_PASSWORD is required}
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - identity_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - eventflow
+
+  webhook_db:
+    image: postgres:17-alpine
+    container_name: eventflow_webhook_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${WEBHOOK_DB_NAME:?WEBHOOK_DB_NAME is required}
+      POSTGRES_USER: ${WEBHOOK_DB_USER:?WEBHOOK_DB_USER is required}
+      POSTGRES_PASSWORD: ${WEBHOOK_DB_PASSWORD:?WEBHOOK_DB_PASSWORD is required}
+    ports:
+      - "127.0.0.1:5434:5432"
+    volumes:
+      - webhook_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - eventflow
+
+  rabbitmq:
+    image: rabbitmq:4-management
+    container_name: eventflow_rabbitmq
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER:?RABBITMQ_DEFAULT_USER is required}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS:?RABBITMQ_DEFAULT_PASS is required}
+    ports:
+      - "127.0.0.1:5672:5672"
+      - "127.0.0.1:15672:15672"
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 20s
+    networks:
+      - eventflow
+
+volumes:
+  identity_db_data:
+  webhook_db_data:
+  rabbitmq_data:
+
+networks:
+  eventflow:
+    driver: bridge
