@@ -49,9 +49,6 @@ def test_registration_success():
     assert user.password != payload["password"]
 
 
-
-
-
 @pytest.mark.django_db
 def test_registration_with_existing_email_returns_400():
     """
@@ -89,9 +86,6 @@ def test_registration_with_existing_email_returns_400():
 
 
 
-
-
-
 @pytest.mark.django_db
 def test_registration_with_password_mismatch_returns_400():
     """
@@ -117,11 +111,6 @@ def test_registration_with_password_mismatch_returns_400():
     assert response.status_code == 400
     assert "password_confirm" in response.data
     assert User.objects.count() == 0
-
-
-
-
-
 
 
 @pytest.mark.django_db
@@ -152,12 +141,6 @@ def test_registration_with_weak_password_returns_400():
     assert User.objects.count() == 0
 
 
-
-
-
-
-
-
 @pytest.mark.django_db
 def test_registration_with_invalid_email_returns_400():
     """
@@ -183,10 +166,6 @@ def test_registration_with_invalid_email_returns_400():
     assert response.status_code == 400
     assert "email" in response.data
     assert User.objects.count() == 0
-
-
-
-
 
 
 @pytest.mark.django_db
@@ -224,12 +203,6 @@ def test_registration_with_case_insensitive_duplicate_email_returns_400():
     assert User.objects.count() == 1
 
 
-
-
-
-
-
-
 @pytest.mark.django_db
 def test_registration_normalizes_email_to_lowercase():
     """
@@ -262,12 +235,6 @@ def test_registration_normalizes_email_to_lowercase():
 
     assert user.email == expected_email
     assert User.objects.count() == 1
-
-
-
-
-
-
 
 
 @pytest.mark.django_db
@@ -309,8 +276,6 @@ def test_registration_with_missing_required_field_returns_400(missing_field):
     assert User.objects.count() == 0
 
 
-
-
 @pytest.mark.django_db
 @pytest.mark.parametrize(
     "field",
@@ -344,10 +309,6 @@ def test_registration_with_blank_name_returns_400(field):
     assert User.objects.count() == 0
 
 
-
-
-
-
 @pytest.mark.django_db
 @pytest.mark.parametrize(
     "field",
@@ -379,11 +340,6 @@ def test_registration_with_name_exceeding_max_length_returns_400(field):
     assert response.status_code == 400
     assert field in response.data
     assert User.objects.count() == 0
-
-
-
-
-
 
 
 @pytest.mark.django_db
@@ -421,10 +377,6 @@ def test_registration_with_name_at_max_length_succeeds(field):
 
     assert len(getattr(user, field)) == 150
     assert User.objects.count() == 1
-
-
-
-
 
 
 @pytest.mark.django_db
