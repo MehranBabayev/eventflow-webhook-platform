@@ -28,6 +28,7 @@ ALLOWED_HOSTS = env.list(
 # Applications
 
 INSTALLED_APPS = [
+    # Django apps
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
@@ -35,9 +36,12 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
 
+    # Third-party apps
     "rest_framework",
     "rest_framework_simplejwt",
+    "rest_framework_simplejwt.token_blacklist",
 
+    # Local apps
     "apps.users.apps.UsersConfig",
 ]
 
@@ -134,6 +138,10 @@ REST_FRAMEWORK = {
     "DEFAULT_PERMISSION_CLASSES": [
         "rest_framework.permissions.IsAuthenticated",
     ],
+    "DEFAULT_THROTTLE_RATES": {
+        "password_forgot": "5/hour",
+        "password_reset": "10/hour",
+    },
 }
 
 
@@ -144,6 +152,27 @@ SIMPLE_JWT = {
     "REFRESH_TOKEN_LIFETIME": timedelta(days=7),
     "AUTH_HEADER_TYPES": ("Bearer",),
 }
+
+
+# Password reset
+
+PASSWORD_RESET_TIMEOUT = 3600  # 1 hour
+
+
+PASSWORD_RESET_URL = env(
+    "PASSWORD_RESET_URL",
+    default="http://localhost:3000/reset-password",
+)
+
+
+# Email configuration
+
+EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+
+DEFAULT_FROM_EMAIL = env(
+    "DEFAULT_FROM_EMAIL",
+    default="noreply@eventflow.local",
+)
 
 
 # Internationalization

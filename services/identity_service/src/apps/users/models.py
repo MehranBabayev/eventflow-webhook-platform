@@ -23,12 +23,15 @@ class UserManager(BaseUserManager):
         last_name=None,
         **extra_fields,
     ):
+        extra_fields.setdefault("is_staff", False)
+        extra_fields.setdefault("is_superuser", False)
+
         email = (email or "").strip()
 
         if not email:
             raise ValueError("The email address must be provided.")
 
-        if password is None or password == "":
+        if password is None or not str(password).strip():
             raise ValueError("A password must be provided.")
 
         first_name = (first_name or "").strip()
