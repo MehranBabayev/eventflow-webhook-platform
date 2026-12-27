@@ -147,9 +147,55 @@ REST_FRAMEWORK = {
 
 # JWT
 
+IDENTITY_JWT_PRIVATE_KEY_PATH = env(
+    "IDENTITY_JWT_PRIVATE_KEY_PATH",
+    default="secrets/jwt_private.pem",
+)
+
+IDENTITY_JWT_PUBLIC_KEY_PATH = env(
+    "IDENTITY_JWT_PUBLIC_KEY_PATH",
+    default="secrets/jwt_public.pem",
+)
+
+IDENTITY_SERVICE_DIR = BASE_DIR.parent
+
+JWT_PRIVATE_KEY_FILE = (
+    IDENTITY_SERVICE_DIR / IDENTITY_JWT_PRIVATE_KEY_PATH
+)
+JWT_PUBLIC_KEY_FILE = (
+    IDENTITY_SERVICE_DIR / IDENTITY_JWT_PUBLIC_KEY_PATH
+)
+
+if not JWT_PRIVATE_KEY_FILE.is_file():
+    raise RuntimeError(
+        f"JWT private key not found: {JWT_PRIVATE_KEY_FILE}"
+    )
+
+if not JWT_PUBLIC_KEY_FILE.is_file():
+    raise RuntimeError(
+        f"JWT public key not found: {JWT_PUBLIC_KEY_FILE}"
+    )
+
+JWT_PRIVATE_KEY = JWT_PRIVATE_KEY_FILE.read_text(encoding="utf-8")
+JWT_PUBLIC_KEY = JWT_PUBLIC_KEY_FILE.read_text(encoding="utf-8")
+
 SIMPLE_JWT = {
     "ACCESS_TOKEN_LIFETIME": timedelta(minutes=15),
     "REFRESH_TOKEN_LIFETIME": timedelta(days=7),
+
+    "ROTATE_REFRESH_TOKENS": False,
+    "BLACKLIST_AFTER_ROTATION": False,
+
+    "ALGORITHM": "RS256",
+    "SIGNING_KEY": JWT_PRIVATE_KEY,
+    "VERIFYING_KEY": JWT_PUBLIC_KEY,
+
+    "ISSUER": "eventflow-identity",
+    "AUDIENCE": "eventflow-webhook",
+
+    "USER_ID_FIELD": "id",
+    "USER_ID_CLAIM": "sub",
+
     "AUTH_HEADER_TYPES": ("Bearer",),
 }
 

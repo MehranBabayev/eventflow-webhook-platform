@@ -14,7 +14,7 @@ from rest_framework_simplejwt.token_blacklist.models import (
 )
 
 from apps.users.models import User
-from django.contrib.auth.tokens import PasswordResetTokenGenerator
+from django.contrib.auth.tokens import default_token_generator
 
 
 @pytest.fixture
@@ -37,7 +37,7 @@ def test_authenticated_user_can_change_password(user, api_client):
     api_client.force_authenticate(user=user)
 
     response = api_client.post(
-        reverse("password_change"),
+        reverse("users:password_change"),
         {
             "current_password": "StrongPassword123!",
             "new_password": "AnotherStrongPassword123!",
@@ -61,7 +61,7 @@ def test_change_password_revokes_refresh_tokens(user, api_client):
     api_client.force_authenticate(user=user)
 
     response = api_client.post(
-        reverse("password_change"),
+        reverse("users:password_change"),
         {
             "current_password": "StrongPassword123!",
             "new_password": "AnotherStrongPassword123!",
@@ -83,13 +83,13 @@ def test_change_password_revokes_refresh_tokens(user, api_client):
 )
 def test_forgot_password_has_generic_response(user, api_client):
     existing_response = api_client.post(
-        reverse("password_forgot"),
+        reverse("users:password_forgot"),
         {"email": user.email},
         format="json",
     )
 
     missing_response = api_client.post(
-        reverse("password_forgot"),
+        reverse("users:password_forgot"),
         {"email": "missing@example.com"},
         format="json",
     )
@@ -105,10 +105,10 @@ def test_forgot_password_has_generic_response(user, api_client):
 @pytest.mark.django_db
 def test_user_can_reset_password_with_valid_token(user, api_client):
     uid = urlsafe_base64_encode(force_bytes(user.pk))
-    token = PasswordResetTokenGenerator().make_token(user)
+    token = default_token_generator.make_token(user)
 
     response = api_client.post(
-        reverse("password_reset"),
+        reverse("users:password_reset"),
         {
             "uid": uid,
             "token": token,
@@ -129,7 +129,7 @@ def test_reset_password_rejects_invalid_token(user, api_client):
     uid = urlsafe_base64_encode(force_bytes(user.pk))
 
     response = api_client.post(
-        reverse("password_reset"),
+        reverse("users:password_reset"),
         {
             "uid": uid,
             "token": "invalid-token",

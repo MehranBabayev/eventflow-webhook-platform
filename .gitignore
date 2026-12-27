@@ -38,3 +38,6 @@ coverage.xml
 # OS
 .DS_Store
 Thumbs.db
+
+# Identity Service JWT keys
+services/identity_service/secrets/
