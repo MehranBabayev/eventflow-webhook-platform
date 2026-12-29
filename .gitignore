@@ -41,3 +41,6 @@ Thumbs.db
 
 # Identity Service JWT keys
 services/identity_service/secrets/
+
+# Webhook Service verification key (environment-specific)
+services/webhook_service/secrets/

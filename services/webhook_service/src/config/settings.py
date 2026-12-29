@@ -92,9 +92,49 @@ DATABASES = {
 }
 
 
+# Identity JWT verification
+
+WEBHOOK_SERVICE_DIR = BASE_DIR.parent
+
+WEBHOOK_IDENTITY_PUBLIC_KEY_PATH = env(
+    "WEBHOOK_IDENTITY_PUBLIC_KEY_PATH",
+    default="secrets/identity_jwt_public.pem",
+)
+
+WEBHOOK_IDENTITY_PUBLIC_KEY_FILE = (
+    WEBHOOK_SERVICE_DIR / WEBHOOK_IDENTITY_PUBLIC_KEY_PATH
+)
+
+if not WEBHOOK_IDENTITY_PUBLIC_KEY_FILE.is_file():
+    raise RuntimeError(
+        "Identity JWT public key not found: "
+        f"{WEBHOOK_IDENTITY_PUBLIC_KEY_FILE}"
+    )
+
+WEBHOOK_JWT_PUBLIC_KEY = (
+    WEBHOOK_IDENTITY_PUBLIC_KEY_FILE.read_text(encoding="utf-8")
+)
+
+# The accepted signing algorithm is fixed by the integration contract.
+WEBHOOK_JWT_ALGORITHM = "RS256"
+
+WEBHOOK_JWT_ISSUER = env(
+    "WEBHOOK_JWT_ISSUER",
+    default="eventflow-identity",
+)
+
+WEBHOOK_JWT_AUDIENCE = env(
+    "WEBHOOK_JWT_AUDIENCE",
+    default="eventflow-webhook",
+)
+
+
 # Django REST Framework
 
 REST_FRAMEWORK = {
+    "DEFAULT_AUTHENTICATION_CLASSES": [
+        "apps.authentication.authentication.IdentityJWTAuthentication",
+    ],
     "DEFAULT_PERMISSION_CLASSES": [
         "rest_framework.permissions.IsAuthenticated",
     ],
