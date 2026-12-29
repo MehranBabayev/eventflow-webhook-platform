@@ -8,6 +8,7 @@ from apps.users.api.serializers import (
     ChangePasswordSerializer,
     CurrentUserSerializer,
     ForgotPasswordSerializer,
+    LogoutSerializer,
     RegistrationSerializer,
     ResetPasswordSerializer,
 )
@@ -22,6 +23,10 @@ from apps.users.services.password_service import (
 from apps.users.services.registration_service import (
     EmailAlreadyExists,
     register_user,
+)
+from apps.users.services.token_service import (
+    InvalidRefreshToken,
+    logout_user,
 )
 
 
@@ -153,5 +158,28 @@ class ResetPasswordView(generics.GenericAPIView):
 
         return Response(
             {"detail": "Password has been reset successfully."},
+            status=status.HTTP_200_OK,
+        )
+
+
+class LogoutView(generics.GenericAPIView):
+    serializer_class = LogoutSerializer
+    permission_classes = [AllowAny]
+
+    def post(self, request, *args, **kwargs):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        try:
+            logout_user(
+                refresh_token=serializer.validated_data["refresh"],
+            )
+        except InvalidRefreshToken as exc:
+            raise serializers.ValidationError({
+                "refresh": "Refresh token is invalid, expired, or already revoked.",
+            }) from exc
+
+        return Response(
+            {"detail": "Logged out successfully."},
             status=status.HTTP_200_OK,
         )

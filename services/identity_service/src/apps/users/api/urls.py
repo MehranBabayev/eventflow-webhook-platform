@@ -6,6 +6,7 @@ from apps.users.api.views import (
     ChangePasswordView,
     CurrentUserView,
     ForgotPasswordView,
+    LogoutView,
     RegistrationView,
     ResetPasswordView,
 )
@@ -21,4 +22,5 @@ urlpatterns = [
     path("password/change/", ChangePasswordView.as_view(), name="password_change"),
     path("password/forgot/", ForgotPasswordView.as_view(), name="password_forgot"),
     path("password/reset/", ResetPasswordView.as_view(), name="password_reset"),
+    path("logout/", LogoutView.as_view(), name="logout"),
 ]

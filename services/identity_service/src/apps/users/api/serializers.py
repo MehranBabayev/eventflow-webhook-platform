@@ -102,3 +102,11 @@ class ResetPasswordSerializer(serializers.Serializer):
             })
 
         return attrs
+
+
+class LogoutSerializer(serializers.Serializer):
+    refresh = serializers.CharField(
+        write_only=True,
+        trim_whitespace=True,
+        style={"input_type": "password"},
+    )
